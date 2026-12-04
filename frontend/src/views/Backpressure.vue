@@ -20,6 +20,10 @@
         <button @click="save">保存背压</button>
       </div>
       <p class="msg">当前：{{ pol.backpressure }} · 硬水位 {{ pol.hard_water }} · 软水位 {{ pol.soft_water }}</p>
+      <p class="msg">
+        软位听法：<span class="tag" :class="pol.soft_blocking ? 'bad' : 'ok'">{{ pol.soft_mode || "仅告警" }}</span>
+        （本开关只管硬水位之上；软位挡与不挡由策略页软位听法裁决，互不改写）
+      </p>
       <p class="msg" :class="{ err }">{{ msg }}</p>
     </div>
   </div>

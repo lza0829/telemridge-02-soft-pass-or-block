@@ -15,7 +15,16 @@
         深度={{ data.watermark.depth }} / 上限={{ data.watermark.buffer_cap }} · 软={{
           data.watermark.soft_water
         }}
-        · 硬={{ data.watermark.hard_water }} · 背压={{ data.watermark.backpressure }}
+        · 硬={{ data.watermark.hard_water }} · 软听={{ data.watermark.soft_mode }} · 背压={{
+          data.watermark.backpressure
+        }}
+      </p>
+      <p v-if="data.last_soft_verdict" style="margin-top: 0.5rem">
+        <strong>最近软裁</strong>：
+        <span class="tag" :class="data.last_soft_verdict.ok ? 'ok' : 'bad'">
+          {{ data.last_soft_verdict.verdict }}（{{ data.last_soft_verdict.payload }}，深度
+          {{ data.last_soft_verdict.depth_before }}→{{ data.last_soft_verdict.depth_after }}）
+        </span>
       </p>
     </div>
   </div>

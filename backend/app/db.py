@@ -1,10 +1,12 @@
 from __future__ import annotations
 import sqlite3
 from contextlib import contextmanager
+from pathlib import Path
 from app.config import DB_PATH
 
 
 def connect() -> sqlite3.Connection:
+    Path(DB_PATH).parent.mkdir(parents=True, exist_ok=True)
     conn = sqlite3.connect(DB_PATH, check_same_thread=False)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys=ON")
@@ -38,6 +40,7 @@ def init_schema(conn: sqlite3.Connection) -> None:
           buffer_cap INTEGER NOT NULL,
           soft_water INTEGER NOT NULL,
           hard_water INTEGER NOT NULL,
+          soft_mode TEXT NOT NULL DEFAULT '仅告警',
           backpressure TEXT NOT NULL,
           downsample_n INTEGER NOT NULL,
           replay_window_sec INTEGER NOT NULL,
@@ -84,5 +87,29 @@ def init_schema(conn: sqlite3.Connection) -> None:
           projection TEXT NOT NULL,
           at TEXT NOT NULL
         );
+        CREATE TABLE IF NOT EXISTS soft_verdicts(
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          device_id INTEGER NOT NULL,
+          seq INTEGER NOT NULL,
+          payload TEXT NOT NULL,
+          mode TEXT NOT NULL,
+          soft_water INTEGER NOT NULL,
+          hard_water INTEGER NOT NULL,
+          depth_before INTEGER NOT NULL,
+          depth_after INTEGER NOT NULL,
+          verdict TEXT NOT NULL,
+          ok INTEGER NOT NULL,
+          at TEXT NOT NULL
+        );
         """
     )
+    migrate_policy_columns(conn)
+
+
+def migrate_policy_columns(conn: sqlite3.Connection) -> None:
+    """Add columns introduced after the initial snapshot to an existing policy row."""
+    cols = {r["name"] for r in conn.execute("PRAGMA table_info(policy)").fetchall()}
+    if "soft_mode" not in cols:
+        conn.execute(
+            "ALTER TABLE policy ADD COLUMN soft_mode TEXT NOT NULL DEFAULT '仅告警'"
+        )

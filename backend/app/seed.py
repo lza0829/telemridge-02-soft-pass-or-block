@@ -18,8 +18,8 @@ def seed_if_empty() -> None:
     )
     conn.execute(
         """
-        INSERT INTO policy(id, buffer_cap, soft_water, hard_water, backpressure, downsample_n, replay_window_sec, frozen)
-        VALUES (1, 40, 20, 30, '丢弃', 3, 120, '否')
+        INSERT INTO policy(id, buffer_cap, soft_water, hard_water, soft_mode, backpressure, downsample_n, replay_window_sec, frozen)
+        VALUES (1, 40, 20, 30, '仅告警', '丢弃', 3, 120, '否')
         """
     )
     conn.execute("INSERT INTO disconnects(device_id, since, pending) VALUES (1,NULL,0),(2,NULL,0)")

@@ -20,6 +20,21 @@
         硬水位：
         <span class="tag" :class="w.over_hard ? 'bad' : 'ok'">{{ w.over_hard ? "已过" : "未过" }}</span>
       </p>
+      <p>
+        软位听法：
+        <span class="tag" :class="w.soft_blocking ? 'bad' : 'ok'">{{ w.soft_mode || "仅告警" }}</span>
+        <span class="msg">
+          {{
+            w.over_hard
+              ? "已顶硬水位：新笔改走背压骨硬水路径"
+              : w.over_soft && w.soft_blocking
+                ? "过软未过硬：软位即挡，新笔不得入缓、深度不升"
+                : w.over_soft
+                  ? "过软未过硬：软位仅告警，新笔仍须成功入缓"
+                  : "深度在软水位之下：软位裁决不触发"
+          }}
+        </span>
+      </p>
     </div>
   </div>
 </template>

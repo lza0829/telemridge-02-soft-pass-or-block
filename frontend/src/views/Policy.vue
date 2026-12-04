@@ -12,6 +12,13 @@
         <label>缓冲上限<input v-model.number="form.buffer_cap" type="number" /></label>
         <label>软水位<input v-model.number="form.soft_water" type="number" /></label>
         <label>硬水位<input v-model.number="form.hard_water" type="number" /></label>
+        <label
+          >软位听法
+          <select v-model="form.soft_mode">
+            <option>仅告警</option>
+            <option>即挡</option>
+          </select>
+        </label>
         <label>补传窗秒<input v-model.number="form.replay_window_sec" type="number" /></label>
         <label
           >冻结
@@ -22,6 +29,10 @@
         </label>
         <button @click="save">保存策略</button>
       </div>
+      <p class="msg">
+        过软未过硬时：听「仅告警」则软告只作旁读、本笔仍入缓；听「即挡」则本笔不得入缓、深度不升。
+        硬水位之上仍由背压骨裁决，两套开关互不改写。
+      </p>
       <p class="msg" :class="{ err }">{{ msg }}</p>
     </div>
   </div>
@@ -45,6 +56,7 @@ async function save() {
         buffer_cap: form.buffer_cap,
         soft_water: form.soft_water,
         hard_water: form.hard_water,
+        soft_mode: form.soft_mode,
         replay_window_sec: form.replay_window_sec,
         frozen: form.frozen,
       })
